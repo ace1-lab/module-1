@@ -24,13 +24,7 @@
 
   <!-- HERO SECTION -->
   <section class="hero">
-    <input type="text" id="interestInput" placeholder="Enter your interests, e.g. heritage, nature..." />
-    <div class="button-group">
-      <button id="generateBtn">✨ Generate My Itinerary</button>
-      <button onclick="planTrip()">🧭 AI Route Planner</button>
-
-      <button id="exploreBtn">🌍 Explore Map</button>
-    </div>
+    <h2 style="text-align: center; margin-bottom: 2rem; color: #1e293b; font-size: 2rem;">Karnataka Travel Planner</h2>
   </section>
 
   <!-- LOADING MESSAGE -->
@@ -40,7 +34,7 @@
   <section id="itinerary" class="itinerary"></section>
 
   <!-- MAP SECTION -->
-  <section id="mapSection" class="map-section hidden">
+  <section id="mapSection" class="map-section">
     <h2>Explore Karnataka on Map</h2>
     <div id="map"></div>
     <p class="map-note">
@@ -58,7 +52,7 @@
   </div>
 
   <!-- Google Maps JS API (replace YOUR_API_KEY with your key) -->
-  <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCxPoR36tV3RnHMNLiR-oTobhqPylctluM"></script>
+  <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCxPoR36tV3RnHMNLiR-oTobhqPylctluM&callback=initMap"></script>
 
 
 

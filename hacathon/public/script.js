@@ -1,10 +1,35 @@
 // -------------------------
 // INITIALIZE ON DOM READY
 // -------------------------
+// Make initMap globally accessible for Google Maps callback
+window.initMap = function() {
+  const karnataka = { lat: 12.9716, lng: 77.5946 };
+
+  map = new google.maps.Map(document.getElementById("map"), {
+    center: karnataka,
+    zoom: 7,
+  });
+
+  const destinations = [
+    { position: { lat: 12.3052, lng: 76.6552 }, title: "Mysore Palace" },
+    { position: { lat: 12.4208, lng: 75.7397 }, title: "Coorg Hills" },
+    { position: { lat: 15.335, lng: 76.46 }, title: "Hampi Temples" },
+  ];
+
+  destinations.forEach(dest => {
+    new google.maps.Marker({
+      position: dest.position,
+      map: map,
+      title: dest.title,
+    });
+  });
+  
+  mapInitialized = true;
+};
+
 document.addEventListener("DOMContentLoaded", () => {
-  // Set up main button event listeners
-  document.getElementById("generateBtn").addEventListener("click", generateItinerary);
-  document.getElementById("exploreBtn").addEventListener("click", showMap);
+  // Auto-generate itinerary on page load
+  generateItinerary();
   
   // Set up VR modal close button
   const closeVRBtn = document.getElementById("closeVR");
@@ -88,30 +113,13 @@ function generateItinerary() {
           <small>🌦️ ${place.weather}</small> | 
           <small>🚗 ${place.travelTime}</small>
         </div>
-        <button class="viewVRBtn">View in VR</button>
       `;
-      card.querySelector(".viewVRBtn").addEventListener("click", () => openVR(place));
       itineraryContainer.appendChild(card);
     });
   }, 1500);
 }
 
-function showMap() {
-  const mapSection = document.getElementById("mapSection");
-  mapSection.classList.remove("hidden");
-
-  setTimeout(() => {
-    mapSection.scrollIntoView({ behavior: "smooth" });
-
-    if (!mapInitialized) {
-      initMap();
-      mapInitialized = true;
-    } else {
-      google.maps.event.trigger(map, 'resize');
-      map.setCenter({ lat: 12.9716, lng: 77.5946 });
-    }
-  }, 200);
-}
+// Map is now shown by default, no need for showMap function
 
 function openVR(place) {
   const vrModal = document.getElementById("vrModal");
@@ -210,154 +218,6 @@ function getCoordinatesForPlace(placeName) {
 let map;
 let mapInitialized = false;
 
-function initMap() {
-  const karnataka = { lat: 12.9716, lng: 77.5946 };
+// initMap is now defined globally above for Google Maps callback
 
-  map = new google.maps.Map(document.getElementById("map"), {
-    center: karnataka,
-    zoom: 7,
-  });
-
-  const destinations = [
-    { position: { lat: 12.3052, lng: 76.6552 }, title: "Mysore Palace" },
-    { position: { lat: 12.4208, lng: 75.7397 }, title: "Coorg Hills" },
-    { position: { lat: 15.335, lng: 76.46 }, title: "Hampi Temples" },
-  ];
-
-  destinations.forEach(dest => {
-    new google.maps.Marker({
-      position: dest.position,
-      map: map,
-      title: dest.title,
-    });
-  });
-}
-
-// -------------------------
-// AI TRIP PLANNER SECTION
-// -------------------------
-document.addEventListener("DOMContentLoaded", () => {
-  // Create AI section dynamically (if not in HTML)
-  const aiSection = document.createElement("section");
-  aiSection.id = "aiSection";
-  aiSection.innerHTML = `
-    <form id="tripForm">
-      <input type="text" id="startPlace" placeholder="Enter your start location..." required />
-      <input type="number" id="days" placeholder="Number of travel days" required min="1" />
-      <button type="submit">Generate AI Trip</button>
-    </form>
-    <div id="loadingTrip" class="hidden">🧭 Planning your journey...</div>
-    <div id="tripResult" class="hidden"></div>
-  `;
-
-  const heroSection = document.querySelector(".hero");
-  heroSection.insertAdjacentElement("afterend", aiSection);
-
-  // Handle trip form submit
-  document.getElementById("tripForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    const startPlace = document.getElementById("startPlace").value;
-    const days = parseInt(document.getElementById("days").value);
-    const loading = document.getElementById("loadingTrip");
-    const result = document.getElementById("tripResult");
-
-    loading.classList.remove("hidden");
-    result.classList.add("hidden");
-
-    try {
-      const response = await fetch("/api/plan-trip", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ startPlace, days }),
-      });
-
-      const data = await response.json();
-      loading.classList.add("hidden");
-      result.classList.remove("hidden");
-
-      if (data.success) {
-        result.innerHTML = `
-          <h2>AI Trip Plan from ${data.startPlace}</h2>
-          <p><strong>Duration:</strong> ${data.totalDays} days</p>
-          <p><strong>Dates:</strong> ${data.startDate} → ${data.endDate}</p>
-          <p><strong>Total Cost:</strong> ₹${data.totalCost}</p>
-          <p><strong>Fastest Route:</strong> ${data.fastestRoute}</p>
-          <h3>📍 Places to Visit:</h3>
-          <ul>
-            ${data.itinerary
-              .map(
-                (p) => `
-              <li>
-                <strong>${p.level}</strong> — ${p.place}<br/>
-                🚌 Mode: ${p.travelMode} | 🌤️ ${p.weather} | 💰 ₹${p.cost}
-              </li>
-            `
-              )
-              .join("")}
-          </ul>
-        `;
-      } else {
-        result.innerHTML = `<p style="color:red;">❌ Unable to generate trip plan.</p>`;
-      }
-    } catch (error) {
-      console.error("Error:", error);
-      loading.classList.add("hidden");
-      alert("Error generating AI trip plan. Please try again.");
-    }
-  });
-});
-document.getElementById("tripForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-
-  const startPlace = document.getElementById("startPlace").value;
-  const days = parseInt(document.getElementById("days").value);
-  const loading = document.getElementById("loadingTrip");
-  const result = document.getElementById("tripResult");
-
-  loading.classList.remove("hidden");
-  result.classList.add("hidden");
-
-  try {
-    const response = await fetch("/api/plan-trip", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ startPlace, days }),
-    });
-
-    const data = await response.json();
-
-    loading.classList.add("hidden");
-    result.classList.remove("hidden");
-
-    if (data.error) {
-      result.innerHTML = `<p style="color:red;">❌ Unable to generate trip plan. Please try again.</p>`;
-      return;
-    }
-
-    result.innerHTML = `
-      <h2>AI Trip Plan from ${data.startPlace}</h2>
-      <p><strong>Duration:</strong> ${data.totalDays} days</p>
-      <p><strong>Dates:</strong> ${data.startDate} → ${data.endDate}</p>
-      <p><strong>Total Cost:</strong> ₹${data.totalCost}</p>
-      <p><strong>Fastest Route:</strong> ${data.fastestRoute}</p>
-
-      <h3>📍 Places to Visit:</h3>
-      <ul>
-        ${data.itinerary
-          .map(
-            (p) => `
-          <li>
-            <strong>${p.level}</strong> — ${p.place}<br/>
-            🚌 ${p.travelMode} | 🌦️ ${p.weather} | 💰 ₹${p.cost}
-          </li>
-        `
-          )
-          .join("")}
-      </ul>
-    `;
-  } catch (err) {
-    loading.classList.add("hidden");
-    alert("Error generating trip plan. Please check your server connection.");
-  }
-});
+// AI Trip Planner section removed - no buttons needed
